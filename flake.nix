@@ -16,11 +16,11 @@
         pkgs:
         pkgs.stdenvNoCC.mkDerivation rec {
           pname = "geckium";
-          version = "0.20.21.2";
+          version = "0.20.22.0";
 
           src = pkgs.fetchzip {
-            url = "https://github.com/Neo-Kitchenfox/Geckium/releases/download/b${version}/Geckium_Public_Beta_1.19.7.zip";
-            hash = "sha256-OvtJiCsPVzMl43jjaPZuMvGp9Le5oGuIamzeauCVeSY=";
+            url = "https://github.com/Neo-Kitchenfox/Geckium/releases/download/b${version}/Geckium_Public_Beta_1.5.0.zip";
+            hash = "sha256-8h2T32Jz80nvlgH+d0sN/9B/EicxdweGMHeUryPQtWA=";
             stripRoot = false;
           };
 
@@ -147,25 +147,29 @@
             exec ${firefox}/bin/firefox --name geckium-firefox --profile "$profile" "$@"
           '';
         in
-        (if replaceFirefoxEntry then pkgs.lib.hiPrio else pkgs.lib.id) (pkgs.symlinkJoin {
-          name = "geckium-firefox";
-          paths = [ launcher ];
-          # Reuse the stock Firefox desktop entry (name included); only the launcher,
-          # window class and icon change.
-          postBuild = ''
-            mkdir -p $out/share/applications
-            sed -e 's/^Exec=firefox --name firefox/Exec=geckium-firefox/' \
-                -e 's/^Exec=firefox/Exec=geckium-firefox/' \
-                -e 's/^StartupWMClass=.*/StartupWMClass=geckium-firefox/' \
-                -e 's/^Icon=.*/Icon=geckium-firefox/' \
-                ${firefox}/share/applications/firefox.desktop \
-                > $out/share/applications/${if replaceFirefoxEntry then "firefox" else "geckium-firefox"}.desktop
-            # Geckium ships the 2009-era Firefox logo; use it as the icon.
-            install -Dm444 "${geckium}/chrome/windows/gsettings/imgs/browsers/firefox-2009.png" \
-              $out/share/icons/hicolor/512x512/apps/geckium-firefox.png
-          '';
-          meta.mainProgram = "geckium-firefox";
-        });
+        (if replaceFirefoxEntry then pkgs.lib.hiPrio else pkgs.lib.id) (
+          pkgs.symlinkJoin {
+            name = "geckium-firefox";
+            paths = [ launcher ];
+            # Reuse the stock Firefox desktop entry (name included); only the launcher,
+            # window class and icon change.
+            postBuild = ''
+              mkdir -p $out/share/applications
+              sed -e 's/^Exec=firefox --name firefox/Exec=geckium-firefox/' \
+                  -e 's/^Exec=firefox/Exec=geckium-firefox/' \
+                  -e 's/^StartupWMClass=.*/StartupWMClass=geckium-firefox/' \
+                  -e 's/^Icon=.*/Icon=geckium-firefox/' \
+                  ${firefox}/share/applications/firefox.desktop \
+                  > $out/share/applications/${
+                    if replaceFirefoxEntry then "firefox" else "geckium-firefox"
+                  }.desktop
+              # Geckium ships the 2009-era Firefox logo; use it as the icon.
+              install -Dm444 "${geckium}/chrome/windows/gsettings/imgs/browsers/firefox-2009.png" \
+                $out/share/icons/hicolor/512x512/apps/geckium-firefox.png
+            '';
+            meta.mainProgram = "geckium-firefox";
+          }
+        );
     in
     {
       packages = forAllSystems (pkgs: {
